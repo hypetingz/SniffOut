@@ -1,0 +1,41 @@
+{
+  "name": "SniffOut – Dog-Friendly Spots Near You",
+  "short_name": "SniffOut",
+  "description": "Find dog parks, pet-friendly patios, trails, groomers, daycares & more — curated by real dog owners.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F2EA",
+  "theme_color": "#1E4012",
+  "categories": ["lifestyle", "travel", "social"],
+  "lang": "en-US",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%231E4012'/><text y='130' x='96' font-size='110' text-anchor='middle'>🐾</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%231E4012'/><text y='350' x='256' font-size='300' text-anchor='middle'>🐾</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Find Spots",
+      "short_name": "Find",
+      "description": "Search for dog-friendly spots near you",
+      "url": "/?action=search"
+    },
+    {
+      "name": "Submit a Place",
+      "short_name": "Submit",
+      "description": "Add a dog-friendly spot to SniffOut",
+      "url": "/?action=submit"
+    }
+  ]
+}

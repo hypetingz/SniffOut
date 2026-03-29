@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SniffOut – Find Dog-Friendly Spots Near You</title>
+  <meta name="description" content="SniffOut helps dog owners discover the best dog parks, pet-friendly patios, trails, groomers, daycares, and more in their city. Community-powered, always free to search.">
+
+  <!-- PWA Meta -->
+  <meta name="theme-color" content="#1E4012">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SniffOut">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="SniffOut – Find Dog-Friendly Spots Near You">
+  <meta property="og:description" content="Dog parks, pet-friendly patios, trails, groomers, daycares & more — curated by real dog owners.">
+  <meta property="og:type" content="website">
+
+  <!-- Fonts: Fraunces (display) + Plus Jakarta Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================
+       DESIGN TOKENS
+    ============================================ */
+    :root {
+      --forest:       #1E4012;
+      --forest-mid:   #2D5C1B;
+      --forest-light: #3D7024;
+      --sage:         #E6EFD8;
+      --sage-dark:    #C8DCAA;
+      --rust:         #C85A1E;
+      --rust-light:   #F5EAE0;
+      --rust-dark:    #A84818;
+      --cream:        #F7F2EA;
+      --warm-white:   #FEFCF8;
+      --ink:          #1A1A18;
+      --stone:        #4A4842;
+      --dust:         #8A8680;
+      --border:       #DDD8CE;
+      --gold:         #E8A820;
+      
+      --radius:       18px;
+      --radius-sm:    10px;
+      --radius-xs:    6px;
+      
+      --shadow-sm:    0 1px 4px rgba(30,64,18,0.08);
+      --shadow:       0 4px 20px rgba(30,64,18,0.10);
+      --shadow-lg:    0 12px 50px rgba(30,64,18,0.15);
+      --shadow-xl:    0 20px 80px rgba(30,64,18,0.20);
+      
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body:    'Plus Jakarta Sans', system-ui, sans-serif;
+      
+      --nav-h:        62px;
+    }
+
+    /* ============================================
+       RESET + BASE
+    ============================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--font-body);
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; }
+    a { color: inherit; }
+
+    /* ============================================
+       NAV
+    ============================================ */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      height: var(--nav-h);
+      background: rgba(247,242,234,0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .logo-paw {
+      width: 34px;
+      height: 34px;
+      background: var(--forest);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .logo-text {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.35rem;
+      color: var(--forest);
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .logo-text em {
+      font-style: normal;
+      color: var(--rust);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      list-style: none;
+    }
+    .nav-links a {
+      display: block;
+      padding: 0.4rem 0.75rem;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--stone);
+      text-decoration: none;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    .nav-links a:hover { color: var(--forest); background: var(--sage); }
+    .nav-links .nav-cta {
+      background: var(--rust);
+      color: #fff;
+      margin-left: 0.25rem;
+    }
+    .nav-links .nav-cta:hover { background: var(--rust-dark); color: #fff; }
+    .nav-hamburger {
+      display: none;
+      width: 38px; height: 38px;
+      align-items: center; justify-content: center;
+      background: none; border: none; cursor: pointer;
+      border-radius: var(--radius-xs);
+      transition: background 0.15s;
+      flex-direction: column; gap: 5px;
+    }
+    .nav-hamburger:hover { background: var(--sage); }
+    .nav-hamburger span {
+      display: block; width: 20px; height: 2px;
+      background: var(--ink); border-radius: 2px;
+      transition: all 0.25s;
+    }
+
+    /* Mobile nav drawer */
+    .nav-drawer {
+      display: none;
+      position: fixed;
+      inset: var(--nav-h) 0 0 0;
+      background: var(--cream);
+      z-index: 150;
+      padding: 1.25rem;
+      flex-direction: column;
+      gap: 0.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .nav-drawer.open { display: flex; }
+    .nav-drawer a {
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--stone);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .nav-drawer a:hover { background: var(--sage); color: var(--forest); }
+    .nav-drawer .drawer-cta {
+      background: var(--rust);
+      color: #fff;
+      text-align: center;
+    }
+    .nav-drawer .drawer-cta:hover { background: var(--rust-dark); color: #fff; }
+
+    /* ============================================
+       BUTTONS
+    ============================================ */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.4rem;
+      border-radius: 100px;
+      border: none;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.18s;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-primary { background: var(--forest); color: #fff; }
+    .btn-primary:hover { background: var(--forest-light); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-rust { background: var(--rust); color: #fff; }
+    .btn-rust:hover { background: var(--rust-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-outline { background: transparent; color: var(--forest); border: 2px solid var(--forest); }
+    .btn-outline:hover { background: var(--forest); color: #fff; }
+    .btn-ghost { background: var(--sage); color: var(--stone); }
+    .btn-ghost:hover { background: var(--sage-dark); color: var(--forest); }
+    .btn-sm { padding: 0.5rem 1rem; font-size: 0.8rem; }
+    .btn-full { width: 100%; }
+    .btn:active { transform: scale(0.97) !important; }
+
+    /* ============================================
+       HERO
+    ============================================ */
+    .hero {
+      background: var(--forest);
+      padding: 3.5rem 1.25rem 4.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Decorative texture blobs */
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -30%; right: -15%;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(200,90,30,0.22) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -30%; left: -10%;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(61,112,36,0.35) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 100px;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.85);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 7vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      color: #fff;
+      margin-bottom: 1.1rem;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: #9FCE6A;
+    }
+    .hero-sub {
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+      color: rgba(255,255,255,0.68);
+      max-width: 500px;
+      margin: 0 auto 2.5rem;
+      font-weight: 400;
+    }
+
+    /* ---- Search Widget ---- */
+    .search-widget {
+      background: var(--warm-white);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.25);
+      text-align: left;
+    }
+    .search-field {
+      flex: 1;
+      min-width: 130px;
+    }
+    .search-field label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--dust);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.4rem;
+    }
+    .search-field select {
+      width: 100%;
+      padding: 0.6rem 2rem 0.6rem 0.875rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--cream);
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%234A4842' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .search-field select:focus { outline: none; border-color: var(--forest); }
+    .search-go {
+      background: var(--rust);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0 1.5rem;
+      height: 42px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 0.4rem;
+      transition: all 0.15s;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .search-go:hover { background: var(--rust-dark); }
+    .search-go:active { transform: scale(0.97); }
+
+    /* ---- Hero stats ---- */
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .hero-stat span {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.55);
+      font-weight: 500;
+    }
+
+    /* ============================================
+       FILTER CHIPS
+    ============================================ */
+    .filter-rail {
+      position: sticky;
+      top: var(--nav-h);
+      z-index: 90;
+      background: rgba(247,242,234,0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 0;
+    }
+    .filter-rail-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    .filter-chips {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 2px;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+    .chip {
+      display: flex; align-items: center; gap: 5px;
+      padding: 0.42rem 0.9rem;
+      border-radius: 100px;
+      border: 1.5px solid var(--border);
+      background: var(--warm-white);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--stone);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .chip:hover { border-color: var(--forest); color: var(--forest); background: var(--sage); }
+    .chip.active { background: var(--forest); color: #fff; border-color: var(--forest); }
+
+    /* ============================================
+       MAIN CONTENT
+    ============================================ */
+    .page { max-width: 1160px; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+
+    /* ============================================
+       BANNER AD SLOT
+    ============================================ */
+    .banner-ad-slot {
+      background: linear-gradient(135deg, var(--forest) 0%, #2D6B30 100%);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+    .banner-ad-slot::before {
+      content: '';
+      position: absolute;
+      top: -50%; right: -10%;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 60%);
+    }
+    .banner-tag {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: rgba(255,255,255,0.45);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.25rem;
+    }
+    .banner-headline {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .banner-sub {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.65);
+      margin-top: 0.2rem;
+    }
+    .banner-cta {
+      background: var(--rust);
+      color: #fff;
+      border: none;
+      border-radius: 100px;
+      padding: 0.55rem 1.2rem;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .banner-cta:hover { background: var(--rust-dark); }
+
+    /* ============================================
+       LISTINGS GRID
+    ============================================ */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .results-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .results-count {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      color: var(--dust);
+      font-weight: 500;
+      margin-left: 0.5rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.15rem;
+    }
+    .card {
+      background: var(--warm-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-3px);
+      border-color: var(--sage-dark);
+    }
+    .card.sponsored { border-color: var(--rust); }
+    .card.sponsored:hover { border-color: var(--rust-dark); }
+
+    .sponsored-badge {
+      position: absolute;
+      top: 10px; left: 10px;
+      background: var(--rust);
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 0.18rem 0.55rem;
+      border-radius: 100px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      z-index: 2;
+    }
+    .card-thumb {
+      height: 155px;
+      background: var(--sage);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-body { padding: 1rem 1.1rem 1.25rem; }
+    .card-type {
+      font-size: 0.67rem;
+      font-weight: 800;
+      color: var(--forest-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      margin-bottom: 0.3rem;
+    }
+    .card-name {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.3rem;
+      letter-spacing: -0.01em;
+    }
+    .card-loc {
+      font-size: 0.78rem;
+      color: var(--dust);
+      margin-bottom: 0.55rem;
+      display: flex; align-items: center; gap: 3px;
+    }
+    .card-rating {
+      display: flex; align-items: center; gap: 5px;
+      margin-bottom: 0.65rem;
+    }
+    .stars { color: var(--gold); font-size: 0.8rem; letter-spacing: 1px; }
+    .rating-val { font-size: 0.8rem; font-weight: 700; color: var(--ink); }
+    .rating-cnt { font-size: 0.75rem; color: var(--dust); }
+    .card-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      background: var(--sage);
+      color: var(--forest-mid);
+    }
+    .tag.free-tag { background: #D4EDD6; color: #2A6B2C; }
+    .tag.leash-tag { background: #FFF0D9; color: #8A4B00; }
+
+    /* ============================================
+       EMPTY STATE
+    ============================================ */
+    .empty {
+      text-align: center;
+      padding: 5rem 1rem;
+    }
+    .empty-emoji { font-size: 4rem; line-height: 1; margin-bottom: 1rem; }
+    .empty h3 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    .empty p { font-size: 0.9rem; color: var(--dust); margin-bottom: 1.5rem; }
+
+    /* ============================================
+       SECTION BLOCKS
+    ============================================ */
+    .section-gap { margin-top: 3rem; }
+
+    /* Newsletter */
+    .newsletter {
+      background: var(--forest);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+    .newsletter::after {
+      content: '🐾';
+      position: absolute;
+      right: -0.5rem; top: 50%;
+      transform: translateY(-50%);
+      font-size: 8rem;
+      opacity: 0.06;
+      pointer-events: none;
+    }
+    .nl-copy { position: relative; z-index: 1; }
+    .nl-copy h2 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.35rem;
+    }
+    .nl-copy p { font-size: 0.875rem; color: rgba(255,255,255,0.6); }
+    .nl-checks { display: flex; gap: 1rem; margin-top: 0.75rem; flex-wrap: wrap; }
+    .nl-check { font-size: 0.78rem; color: rgba(255,255,255,0.7); display: flex; align-items: center; gap: 4px; }
+    .nl-form {
+      display: flex;
+      gap: 0.5rem;
+      flex: 1;
+      min-width: 230px;
+      max-width: 380px;
+      position: relative; z-index: 1;
+    }
+    .nl-input {
+      flex: 1;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      outline: none;
+      transition: background 0.15s;
+    }
+    .nl-input::placeholder { color: rgba(255,255,255,0.4); }
+    .nl-input:focus { background: rgba(255,255,255,0.17); }
+    .nl-btn {
+      background: var(--rust);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0 1.2rem;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .nl-btn:hover { background: var(--rust-dark); }
+
+    /* Submit CTA */
+    .submit-cta {
+      background: var(--rust-light);
+      border: 1.5px solid rgba(200,90,30,0.15);
+      border-radius: var(--radius);
+      padding: 2rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .submit-cta h2 {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.3rem;
+    }
+    .submit-cta p { font-size: 0.875rem; color: var(--stone); }
+
+    /* Category quick links */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+    .cat-card {
+      background: var(--warm-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cat-card:hover {
+      border-color: var(--forest);
+      background: var(--sage);
+      transform: translateY(-2px);
+    }
+    .cat-emoji { font-size: 1.75rem; margin-bottom: 0.4rem; line-height: 1; }
+    .cat-label { font-size: 0.78rem; font-weight: 700; color: var(--stone); }
+
+    /* ============================================
+       DETAIL VIEW
+    ============================================ */
+    #detail-view {
+      display: none;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 5rem;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--stone);
+      background: none; border: none;
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+      padding: 0;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--forest); }
+    .detail-hero {
+      height: 220px;
+      background: var(--sage);
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6rem;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .detail-category {
+      font-size: 0.72rem; font-weight: 800;
+      color: var(--forest-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      margin-bottom: 0.4rem;
+    }
+    .detail-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 5vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      margin-bottom: 0.75rem;
+    }
+    .detail-meta-row {
+      display: flex; flex-wrap: wrap; gap: 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.875rem; color: var(--stone);
+    }
+    .detail-meta-row span { display: flex; align-items: center; gap: 4px; }
+    .detail-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .detail-desc {
+      font-size: 0.95rem; color: var(--stone);
+      line-height: 1.75; margin-bottom: 2rem;
+    }
+    .detail-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+    .reviews-header {
+      font-family: var(--font-display);
+      font-size: 1.3rem; font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .review-card {
+      background: var(--warm-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.1rem 1.1rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .review-top {
+      display: flex; align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    .reviewer-name { font-weight: 700; font-size: 0.875rem; }
+    .reviewer-dog { font-size: 0.75rem; color: var(--dust); margin-top: 1px; }
+    .review-body { font-size: 0.875rem; color: var(--stone); line-height: 1.65; }
+
+    /* ============================================
+       ADVERTISE PAGE
+    ============================================ */
+    #advertise-view {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 5rem;
+    }
+    .adv-hero { text-align: center; margin-bottom: 3.5rem; }
+    .adv-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 6vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-bottom: 0.75rem;
+    }
+    .adv-hero h1 em {
+      font-style: italic;
+      color: var(--forest);
+    }
+    .adv-hero p { font-size: 1rem; color: var(--stone); max-width: 480px; margin: 0 auto; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+    }
+    .plan-card {
+      background: var(--warm-white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem 1.5rem 1.75rem;
+      position: relative;
+      transition: box-shadow 0.2s;
+    }
+    .plan-card:hover { box-shadow: var(--shadow-xl); }
+    .plan-card.popular { border-color: var(--forest); }
+    .popular-pill {
+      position: absolute;
+      top: -13px;
+      left: 50%; transform: translateX(-50%);
+      background: var(--forest);
+      color: #fff;
+      font-size: 0.65rem; font-weight: 800;
+      padding: 0.22rem 0.8rem;
+      border-radius: 100px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      white-space: nowrap;
+    }
+    .plan-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+    .plan-name { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; margin-bottom: 0.2rem; }
+    .plan-price {
+      font-size: 2.2rem; font-weight: 800;
+      color: var(--forest);
+      letter-spacing: -0.04em;
+      margin-bottom: 0.25rem;
+    }
+    .plan-price sub { font-size: 0.85rem; font-weight: 500; color: var(--dust); vertical-align: middle; }
+    .plan-desc {
+      font-size: 0.825rem; color: var(--stone); line-height: 1.55;
+      margin-bottom: 1.25rem; padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .plan-features { list-style: none; margin-bottom: 1.5rem; }
+    .plan-features li {
+      font-size: 0.82rem; color: var(--stone);
+      padding: 0.3rem 0;
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+    .plan-features li::before { content: '✓'; color: var(--forest); font-weight: 800; flex-shrink: 0; }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+    .how-step { text-align: center; }
+    .step-bubble {
+      width: 40px; height: 40px;
+      background: var(--forest);
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.95rem;
+      margin: 0 auto 0.6rem;
+    }
+    .how-step h4 { font-size: 0.875rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .how-step p { font-size: 0.775rem; color: var(--dust); }
+
+    /* Advertise form */
+    .adv-form-wrap {
+      background: var(--warm-white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1.75rem;
+    }
+    .adv-form-wrap h2 {
+      font-family: var(--font-display);
+      font-size: 1.3rem; font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ============================================
+       FORMS
+    ============================================ */
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem; font-weight: 700;
+      color: var(--stone);
+      margin-bottom: 0.4rem;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      color: var(--ink);
+      background: var(--cream);
+      transition: border-color 0.15s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { outline: none; border-color: var(--forest); }
+    .form-group textarea { min-height: 85px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .star-picker { display: flex; gap: 4px; font-size: 1.6rem; cursor: pointer; }
+    .star-picker span { color: var(--border); transition: color 0.12s; }
+    .star-picker span.lit { color: var(--gold); }
+    .sponsor-note {
+      background: var(--rust-light);
+      border: 1px solid rgba(200,90,30,0.15);
+      border-radius: var(--radius-sm);
+      padding: 0.875rem 1rem;
+      font-size: 0.8rem; color: var(--stone);
+      margin-top: 0.75rem;
+    }
+    .sponsor-note strong { color: var(--rust); }
+    .form-legal { font-size: 0.72rem; color: var(--dust); margin-bottom: 1rem; line-height: 1.5; }
+
+    /* ============================================
+       MODALS
+    ============================================ */
+    .modal-overlay {
+      display: none; position: fixed;
+      inset: 0;
+      background: rgba(10,20,8,0.55);
+      z-index: 500;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-overlay.open { display: flex; }
+    @media (min-width: 600px) {
+      .modal-overlay { align-items: center; padding: 1.5rem; }
+    }
+    .modal {
+      background: var(--warm-white);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 1.5rem;
+      width: 100%; max-width: 520px;
+      max-height: 91vh;
+      overflow-y: auto;
+      position: relative;
+      animation: slideUp 0.28s ease;
+    }
+    @media (min-width: 600px) {
+      .modal { border-radius: var(--radius); }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-close {
+      position: absolute; top: 1rem; right: 1rem;
+      width: 30px; height: 30px;
+      background: var(--cream); border: none;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; color: var(--stone);
+      cursor: pointer; transition: background 0.15s;
+    }
+    .modal-close:hover { background: var(--border); }
+    .modal h2 {
+      font-family: var(--font-display);
+      font-size: 1.35rem; font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.3rem;
+      padding-right: 2rem;
+    }
+    .modal-sub { font-size: 0.82rem; color: var(--dust); margin-bottom: 1.5rem; }
+
+    /* Success state */
+    .success-msg {
+      display: none; text-align: center;
+      padding: 2.5rem 1rem;
+    }
+    .success-icon { font-size: 3.5rem; line-height: 1; margin-bottom: 0.75rem; }
+    .success-msg h3 {
+      font-family: var(--font-display);
+      font-size: 1.35rem; font-weight: 700; margin-bottom: 0.4rem;
+    }
+    .success-msg p { font-size: 0.875rem; color: var(--dust); }
+
+    /* ============================================
+       FOOTER
+    ============================================ */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,0.5);
+      padding: 2.5rem 1.25rem;
+      text-align: center;
+    }
+    .footer-logo {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; margin-bottom: 1rem;
+    }
+    .footer-logo-mark {
+      width: 30px; height: 30px;
+      background: var(--forest);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+    }
+    .footer-logo-name {
+      font-family: var(--font-display);
+      font-size: 1.15rem; font-weight: 900;
+      color: #fff; letter-spacing: -0.03em;
+    }
+    .footer-links {
+      display: flex; justify-content: center;
+      gap: 1.5rem; flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .footer-links a {
+      font-size: 0.8rem; color: rgba(255,255,255,0.4);
+      text-decoration: none; cursor: pointer;
+      transition: color 0.15s;
+    }
+    .footer-links a:hover { color: rgba(255,255,255,0.85); }
+    .footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.3); line-height: 1.6; }
+
+    /* ============================================
+       UTILITY
+    ============================================ */
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 1.5rem; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink); color: #fff;
+      padding: 0.7rem 1.4rem;
+      border-radius: 100px;
+      font-size: 0.85rem; font-weight: 600;
+      z-index: 9999; white-space: nowrap;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* PWA install banner */
+    #install-banner {
+      display: none; position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--forest);
+      color: #fff; padding: 1rem 1.25rem;
+      z-index: 400;
+      align-items: center; justify-content: space-between;
+      gap: 1rem;
+      border-top: 1px solid var(--forest-light);
+    }
+    #install-banner.show { display: flex; }
+    .install-copy strong { display: block; font-size: 0.9rem; }
+    .install-copy span { font-size: 0.78rem; color: rgba(255,255,255,0.6); }
+    .install-actions { display: flex; gap: 0.5rem; align-items: center; flex-shrink: 0; }
+    .install-yes {
+      background: #fff; color: var(--forest);
+      border: none; border-radius: 100px;
+      padding: 0.45rem 1rem; font-family: var(--font-body);
+      font-size: 0.8rem; font-weight: 700;
+      cursor: pointer;
+    }
+    .install-no {
+      background: none; border: none;
+      color: rgba(255,255,255,0.5);
+      font-size: 1.1rem; cursor: pointer;
+    }
+
+    /* ============================================
+       RESPONSIVE
+    ============================================ */
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .search-widget { flex-direction: column; }
+      .search-go { width: 100%; height: 46px; justify-content: center; }
+      .hero-stats { gap: 1.25rem; }
+      .newsletter { flex-direction: column; }
+      .nl-form { max-width: 100%; }
+      .submit-cta { flex-direction: column; }
+      .form-row { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .detail-actions { flex-direction: column; }
+      .banner-ad-slot { flex-direction: column; align-items: flex-start; }
+      .adv-form-wrap { padding: 1.5rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ====================== NAV ====================== -->
+<nav role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a class="logo" href="#" onclick="showPage('home'); return false;" aria-label="SniffOut home">
+      <div class="logo-paw" aria-hidden="true">🐾</div>
+      <span class="logo-text">Sniff<em>Out</em></span>
+    </a>
+
+    <ul class="nav-links" role="list">
+      <li><a onclick="showPage('home'); return false;" href="#">Find Spots</a></li>
+      <li><a onclick="openModal('submit-modal'); return false;" href="#">Submit a Place</a></li>
+      <li><a onclick="showPage('advertise'); return false;" href="#">For Businesses</a></li>
+      <li><a onclick="showPage('advertise'); return false;" href="#" class="nav-cta">📣 Advertise</a></li>
+    </ul>
+
+    <button class="nav-hamburger" onclick="toggleDrawer()" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile drawer -->
+<div class="nav-drawer" id="nav-drawer" role="dialog" aria-label="Mobile navigation">
+  <a onclick="showPage('home'); closeDrawer(); return false;" href="#">🗺️ Find Dog-Friendly Spots</a>
+  <a onclick="openModal('submit-modal'); closeDrawer(); return false;" href="#">🐾 Submit a Place</a>
+  <a onclick="showPage('advertise'); closeDrawer(); return false;" href="#">💼 For Business Owners</a>
+  <a onclick="showPage('advertise'); closeDrawer(); return false;" href="#" class="drawer-cta">📣 Advertise on SniffOut</a>
+</div>
+
+<!-- ====================== HOME ====================== -->
+<div id="home-view">
+
+  <!-- Hero -->
+  <section class="hero" aria-label="Search for dog-friendly spots">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">🐕 Dog-Owner Powered Discovery</div>
+      <h1>Find <em>dog-friendly</em><br>spots near you</h1>
+      <p class="hero-sub">Dog parks, pet-friendly patios, trails, groomers, daycares & more — curated by real dog owners in your city.</p>
+
+      <div class="search-widget" role="search">
+        <div class="search-field">
+          <label for="state-sel">📍 State</label>
+          <select id="state-sel" onchange="populateCities()">
+            <option value="">Choose a state…</option>
+            <option value="FL">Florida</option>
+            <option value="TX">Texas</option>
+            <option value="CA">California</option>
+            <option value="NY">New York</option>
+            <option value="NC">North Carolina</option>
+            <option value="GA">Georgia</option>
+            <option value="CO">Colorado</option>
+            <option value="WA">Washington</option>
+            <option value="AZ">Arizona</option>
+            <option value="TN">Tennessee</option>
+          </select>
+        </div>
+        <div class="search-field">
+          <label for="city-sel">🏙️ City</label>
+          <select id="city-sel">
+            <option value="">Choose a city…</option>
+          </select>
+        </div>
+        <button class="search-go" onclick="runSearch()" aria-label="Find dog-friendly spots">
+          Find Spots 🐾
+        </button>
+      </div>
+
+      <div class="hero-stats" aria-label="Platform statistics">
+        <div class="hero-stat">
+          <strong>1,240+</strong>
+          <span>Spots Listed</span>
+        </div>
+        <div class="hero-stat">
+          <strong>48 hrs</strong>
+          <span>Review Time</span>
+        </div>
+        <div class="hero-stat">
+          <strong>Free</strong>
+          <span>Always to Search</span>
+        </div>
+        <div class="hero-stat">
+          <strong>12k+</strong>
+          <span>Dog Owners</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter chips -->
+  <div class="filter-rail" role="navigation" aria-label="Filter categories">
+    <div class="filter-rail-inner">
+      <div class="filter-chips">
+        <button class="chip active" data-f="all"       onclick="setFilter('all',this)">🐾 All</button>
+        <button class="chip"        data-f="park"      onclick="setFilter('park',this)">🌳 Dog Parks</button>
+        <button class="chip"        data-f="offleash"  onclick="setFilter('offleash',this)">🏃 Off-Leash</button>
+        <button class="chip"        data-f="patio"     onclick="setFilter('patio',this)">🍺 Pet-Friendly Patios</button>
+        <button class="chip"        data-f="trail"     onclick="setFilter('trail',this)">🥾 Trails & Hikes</button>
+        <button class="chip"        data-f="beach"     onclick="setFilter('beach',this)">🏖️ Dog Beaches</button>
+        <button class="chip"        data-f="grooming"  onclick="setFilter('grooming',this)">✂️ Grooming</button>
+        <button class="chip"        data-f="daycare"   onclick="setFilter('daycare',this)">🏠 Daycare & Boarding</button>
+        <button class="chip"        data-f="vet"       onclick="setFilter('vet',this)">🏥 Vets & Care</button>
+        <button class="chip"        data-f="training"  onclick="setFilter('training',this)">🎓 Training</button>
+        <button class="chip"        data-f="free"      onclick="setFilter('free',this)">🆓 Free</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results area + supporting sections -->
+  <div class="page">
+
+    <!-- Banner ad slot (shows after search) -->
+    <div class="banner-ad-slot" id="banner-slot" style="display:none;" onclick="showPage('advertise')" role="banner">
+      <div>
+        <div class="banner-tag">Sponsored</div>
+        <div class="banner-headline">Woofs & Wags Doggy Daycare — Now Open in Miami</div>
+        <div class="banner-sub">Climate-controlled indoor play, webcam access, certified staff.</div>
+      </div>
+      <button class="banner-cta" aria-label="Visit Woofs and Wags Doggy Daycare">Book a Tour →</button>
+    </div>
+
+    <!-- Results -->
+    <div id="results">
+      <!-- Default: browse by category -->
+      <div id="browse-state">
+        <div class="results-title" style="margin-bottom:1rem;">Browse by Category</div>
+        <div class="cat-grid">
+          <div class="cat-card" onclick="pickCatFilter('park')"><div class="cat-emoji">🌳</div><div class="cat-label">Dog Parks</div></div>
+          <div class="cat-card" onclick="pickCatFilter('offleash')"><div class="cat-emoji">🏃</div><div class="cat-label">Off-Leash</div></div>
+          <div class="cat-card" onclick="pickCatFilter('patio')"><div class="cat-emoji">🍺</div><div class="cat-label">Pet Patios</div></div>
+          <div class="cat-card" onclick="pickCatFilter('trail')"><div class="cat-emoji">🥾</div><div class="cat-label">Trails</div></div>
+          <div class="cat-card" onclick="pickCatFilter('beach')"><div class="cat-emoji">🏖️</div><div class="cat-label">Dog Beaches</div></div>
+          <div class="cat-card" onclick="pickCatFilter('grooming')"><div class="cat-emoji">✂️</div><div class="cat-label">Grooming</div></div>
+          <div class="cat-card" onclick="pickCatFilter('daycare')"><div class="cat-emoji">🏠</div><div class="cat-label">Daycare</div></div>
+          <div class="cat-card" onclick="pickCatFilter('training')"><div class="cat-emoji">🎓</div><div class="cat-label">Training</div></div>
+        </div>
+        <div class="empty" style="padding-top:3rem;">
+          <div class="empty-emoji">🗺️</div>
+          <h3>Where's your next adventure?</h3>
+          <p>Pick a state and city above to find dog-friendly spots near you.</p>
+        </div>
+      </div>
+      <div id="search-results" style="display:none;"></div>
+    </div>
+
+    <!-- Newsletter -->
+    <div class="newsletter section-gap" role="complementary">
+      <div class="nl-copy">
+        <h2>Weekly Paw-Mail 🐕</h2>
+        <p>New spots, free events, hidden gems — in your city, every week.</p>
+        <div class="nl-checks">
+          <span class="nl-check">✅ New spots first</span>
+          <span class="nl-check">✅ Free events</span>
+          <span class="nl-check">✅ No spam, ever</span>
+        </div>
+      </div>
+      <form class="nl-form" onsubmit="handleNewsletter(event)" novalidate>
+        <input class="nl-input" id="nl-email" type="email" placeholder="your@email.com" aria-label="Email address" required>
+        <button class="nl-btn" type="submit">Woof Me In!</button>
+      </form>
+    </div>
+
+    <!-- Submit CTA -->
+    <div class="submit-cta section-gap">
+      <div>
+        <h2>🐾 Know a Great Spot?</h2>
+        <p>Help fellow dog owners discover hidden gems. Free to submit — reviewed & live within 24 hours.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('submit-modal')">Submit a Place →</button>
+    </div>
+
+  </div><!-- /page -->
+</div><!-- /home-view -->
+
+<!-- ====================== DETAIL ====================== -->
+<div id="detail-view" role="main" aria-label="Location detail">
+  <button class="back-link" onclick="showPage('home')" aria-label="Go back to listings">← Back to listings</button>
+
+  <div class="detail-hero" id="d-hero" aria-hidden="true">🐾</div>
+
+  <div class="detail-category" id="d-cat"></div>
+  <h1 class="detail-name" id="d-name"></h1>
+  <div class="detail-meta-row" id="d-meta"></div>
+  <div class="detail-tags" id="d-tags"></div>
+  <p class="detail-desc" id="d-desc"></p>
+
+  <div class="detail-actions">
+    <button class="btn btn-primary" id="d-web-btn" onclick="toast('Opening website…')">🌐 Visit Website</button>
+    <button class="btn btn-outline" onclick="openModal('review-modal')">✍️ Leave a Review</button>
+    <button class="btn btn-ghost" onclick="toast('Thanks — we\'ll review the correction within 24 hours.')">🚩 Suggest Correction</button>
+  </div>
+
+  <div class="reviews-header" id="d-rev-heading">Reviews</div>
+  <div id="d-reviews"></div>
+  <button class="btn btn-outline btn-sm" onclick="openModal('review-modal')" style="margin-top:1rem;">+ Add Your Review</button>
+</div>
+
+<!-- ====================== ADVERTISE ====================== -->
+<div id="advertise-view" role="main" aria-label="Advertising options">
+  <div class="adv-hero">
+    <h1>Reach <em>Dog Owners</em><br>In Your City</h1>
+    <p>SniffOut is where dog owners go to find their next adventure. Put your business front and center.</p>
+  </div>
+
+  <!-- Pricing -->
+  <div class="pricing-grid">
+    <div class="plan-card popular">
+      <div class="popular-pill">⭐ Most Popular</div>
+      <div class="plan-icon">📌</div>
+      <div class="plan-name">Sponsored Listing</div>
+      <div class="plan-price">$49<sub>/mo</sub></div>
+      <div class="plan-desc">Pinned to the top of relevant searches with a highlighted badge — the first thing dog owners see when they're looking for what you offer.</div>
+      <ul class="plan-features">
+        <li>Pinned to top of category results</li>
+        <li>Gold Sponsored badge on your card</li>
+        <li>Your logo & photo displayed prominently</li>
+        <li>Direct link to your website or booking page</li>
+        <li>Featured in weekly Paw-Mail newsletter</li>
+        <li>Monthly performance report (impressions & clicks)</li>
+      </ul>
+      <button class="btn btn-primary btn-full" onclick="scrollToAdForm('Sponsored Listing — $49/mo')">Get Started — $49/mo</button>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-icon">📣</div>
+      <div class="plan-name">Banner Ad</div>
+      <div class="plan-price">$199<sub>/mo</sub></div>
+      <div class="plan-desc">High-visibility banner displayed above all search results — seen by every dog owner who visits, regardless of what category they're searching.</div>
+      <ul class="plan-features">
+        <li>Full-width banner above all results</li>
+        <li>Custom image, headline & CTA button</li>
+        <li>Reaches ALL visitors city-wide</li>
+        <li>Ideal for seasonal promos & launches</li>
+        <li>Swap creative monthly at no charge</li>
+        <li>Click & impression analytics monthly</li>
+      </ul>
+      <button class="btn btn-outline btn-full" onclick="scrollToAdForm('Banner Ad — $199/mo')">Reserve a Banner</button>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-icon">🚀</div>
+      <div class="plan-name">Full Visibility Bundle</div>
+      <div class="plan-price">$219<sub>/mo</sub></div>
+      <div class="plan-desc">Sponsored listing + banner ad in one package. Maximum exposure across all of SniffOut. Save $29 vs. buying separately.</div>
+      <ul class="plan-features">
+        <li>Everything in Sponsored Listing</li>
+        <li>Everything in Banner Ad</li>
+        <li>Priority placement over single-tier sponsors</li>
+        <li>Best for multi-location dog businesses</li>
+        <li>Dedicated monthly account check-in</li>
+        <li>Save $29 vs. individual plans</li>
+      </ul>
+      <button class="btn btn-rust btn-full" onclick="scrollToAdForm('Full Visibility Bundle — $219/mo')">Get the Bundle</button>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <div style="background:var(--sage);border-radius:var(--radius);padding:2rem 1.75rem;margin-bottom:2rem;">
+    <div style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:1.5rem;">How It Works</div>
+    <div class="how-grid">
+      <div class="how-step">
+        <div class="step-bubble">1</div>
+        <h4>Fill Out the Form</h4>
+        <p>Tell us about your business and pick your plan below.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-bubble">2</div>
+        <h4>We Set You Up</h4>
+        <p>Your listing goes live within 48 hours. We handle everything.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-bubble">3</div>
+        <h4>Dog Owners Find You</h4>
+        <p>Thousands of local dog owners see your business immediately.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-bubble">4</div>
+        <h4>Track Your Results</h4>
+        <p>Monthly reports — impressions, clicks, and new reviews.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advertise Form -->
+  <div class="adv-form-wrap">
+    <h2>Reserve Your Spot</h2>
+    <form id="adv-form" onsubmit="handleAdvForm(event)" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Business Name *</label>
+          <input type="text" required placeholder="Bark & Brew Dog Bar">
+        </div>
+        <div class="form-group">
+          <label>Plan *</label>
+          <select id="plan-sel" required>
+            <option value="">Select a plan…</option>
+            <option>📌 Sponsored Listing — $49/mo</option>
+            <option>📣 Banner Ad — $199/mo</option>
+            <option>🚀 Full Visibility Bundle — $219/mo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name *</label>
+          <input type="text" required placeholder="Alex">
+        </div>
+        <div class="form-group">
+          <label>Last Name *</label>
+          <input type="text" required placeholder="Rivera">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Business Email *</label>
+          <input type="email" required placeholder="alex@barkbrew.com">
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="tel" required placeholder="(555) 000-0000">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>City & State *</label>
+          <input type="text" required placeholder="Miami, FL">
+        </div>
+        <div class="form-group">
+          <label>Business Category</label>
+          <select>
+            <option value="">Select…</option>
+            <option>🌳 Dog Park / Outdoor</option>
+            <option>🍺 Pet-Friendly Restaurant / Bar</option>
+            <option>✂️ Grooming Salon</option>
+            <option>🏠 Doggy Daycare & Boarding</option>
+            <option>🏥 Veterinary / Emergency Care</option>
+            <option>🎓 Dog Training</option>
+            <option>🛒 Pet Supply Store</option>
+            <option>🏖️ Dog Beach / Trail Outfitter</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Business Website</label>
+        <input type="url" placeholder="https://barkbrew.com">
+      </div>
+      <div class="form-group">
+        <label>Anything else we should know?</label>
+        <textarea placeholder="Multiple locations? Seasonal promos? Special requests?"></textarea>
+      </div>
+      <p class="form-legal">By submitting, you agree to a monthly recurring subscription. Payment details collected separately before activation. Cancel anytime with 30 days written notice. No refunds for partial months.</p>
+      <button type="submit" class="btn btn-primary btn-full">Reserve My Spot 🚀</button>
+    </form>
+    <div class="success-msg" id="adv-success">
+      <div class="success-icon">🎉</div>
+      <h3>You're on the list!</h3>
+      <p>We'll reach out within one business day to confirm your plan and next steps.</p>
+    </div>
+  </div>
+</div><!-- /advertise-view -->
+
+<!-- ====================== MODALS ====================== -->
+
+<!-- Submit Modal -->
+<div class="modal-overlay" id="submit-modal" role="dialog" aria-modal="true" aria-label="Submit a dog-friendly spot">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('submit-modal')" aria-label="Close">✕</button>
+    <div id="submit-body">
+      <h2>🐾 Submit a Spot</h2>
+      <p class="modal-sub">Help fellow dog owners discover great places. Free to submit, reviewed within 24 hours.</p>
+      <form onsubmit="handleForm(event,'submit')" novalidate>
+        <div class="form-group">
+          <label>Name of Place *</label>
+          <input type="text" required placeholder="Paws & Play Dog Park">
+        </div>
+        <div class="form-group">
+          <label>Type *</label>
+          <select required>
+            <option value="">Select…</option>
+            <option>🌳 Dog Park</option>
+            <option>🏃 Off-Leash Area</option>
+            <option>🍺 Pet-Friendly Patio / Restaurant</option>
+            <option>🥾 Trail / Hike</option>
+            <option>🏖️ Dog Beach</option>
+            <option>✂️ Grooming</option>
+            <option>🏠 Daycare & Boarding</option>
+            <option>🏥 Vet / Emergency Care</option>
+            <option>🎓 Training</option>
+            <option>🛒 Pet Supply</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>City & State *</label>
+            <input type="text" required placeholder="Deerfield Beach, FL">
+          </div>
+          <div class="form-group">
+            <label>Address (optional)</label>
+            <input type="text" placeholder="123 Park Ave">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Website or Social Link</label>
+          <input type="url" placeholder="https://instagram.com/pawsandplay">
+        </div>
+        <div class="form-group">
+          <label>Dog Size Compatibility</label>
+          <select>
+            <option>All sizes welcome</option>
+            <option>Small dogs only (&lt;25 lbs)</option>
+            <option>Large dogs welcome</option>
+            <option>Separate areas for different sizes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>What makes it great for dogs?</label>
+          <textarea placeholder="Off-leash, water stations, agility equipment, friendly staff, always clean…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Your Rating</label>
+          <div class="star-picker" id="submit-stars" onclick="handleStarClick(event,'submit-stars')">
+            <span data-v="1">★</span><span data-v="2">★</span>
+            <span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name (optional)</label>
+            <input type="text" placeholder="Sarah & Max">
+          </div>
+          <div class="form-group">
+            <label>Email (for updates)</label>
+            <input type="email" placeholder="sarah@email.com">
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--stone);margin-bottom:0.875rem;cursor:pointer;">
+          <input type="checkbox" id="is-owner" style="width:auto;"> I own or manage this business
+        </label>
+        <div class="sponsor-note">
+          <strong>⭐ Business owner?</strong> Get featured as a Sponsored Listing — appear at the top of search results for just $49/month.
+          <a href="#" onclick="closeModal('submit-modal'); showPage('advertise'); return false;" style="color:var(--rust);font-weight:700;"> Learn more →</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top:1rem;">Submit for Review 🚀</button>
+      </form>
+    </div>
+    <div class="success-msg" id="submit-success">
+      <div class="success-icon">🎉</div>
+      <h3>Thanks! We're on it.</h3>
+      <p>Your spot will be reviewed and live within 24 hours. We'll email you when it's up.</p>
+      <button class="btn btn-ghost" style="margin-top:1rem;" onclick="closeModal('submit-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal-overlay" id="review-modal" role="dialog" aria-modal="true" aria-label="Leave a review">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('review-modal')" aria-label="Close">✕</button>
+    <div id="review-body">
+      <h2>✍️ Leave a Review</h2>
+      <p class="modal-sub" id="review-subtitle">Share your experience with other dog owners</p>
+      <form onsubmit="handleForm(event,'review')" novalidate>
+        <div class="form-group">
+          <label>Your Rating *</label>
+          <div class="star-picker" id="review-stars" onclick="handleStarClick(event,'review-stars')">
+            <span data-v="1">★</span><span data-v="2">★</span>
+            <span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Your Review *</label>
+          <textarea required placeholder="What did you and your pup love about it? Any tips for other visitors?"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="Chris & Luna">
+          </div>
+          <div class="form-group">
+            <label>Dog's Breed (optional)</label>
+            <input type="text" placeholder="Golden Retriever">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email (optional — get notified of new nearby spots)</label>
+          <input type="email" placeholder="chris@email.com">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top:0.5rem;">Post Review ✨</button>
+      </form>
+    </div>
+    <div class="success-msg" id="review-success">
+      <div class="success-icon">🌟</div>
+      <h3>Review posted!</h3>
+      <p>Thank you for helping other dog owners. Your pack thanks you.</p>
+      <button class="btn btn-ghost" style="margin-top:1rem;" onclick="closeModal('review-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== TOAST ====================== -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ====================== PWA INSTALL BANNER ====================== -->
+<div id="install-banner" role="complementary" aria-label="Install app prompt">
+  <div class="install-copy">
+    <strong>Add SniffOut to your home screen</strong>
+    <span>Full app experience — no App Store needed.</span>
+  </div>
+  <div class="install-actions">
+    <button class="install-yes" id="install-yes-btn">Add App</button>
+    <button class="install-no" onclick="dismissInstall()" aria-label="Dismiss">✕</button>
+  </div>
+</div>
+
+<!-- ====================== FOOTER ====================== -->
+<footer role="contentinfo">
+  <div class="footer-logo">
+    <div class="footer-logo-mark" aria-hidden="true">🐾</div>
+    <span class="footer-logo-name">SniffOut</span>
+  </div>
+  <div class="footer-links">
+    <a href="#" onclick="return false;">Privacy Policy</a>
+    <a href="#" onclick="return false;">Terms of Service</a>
+    <a href="mailto:hello@sniffout.app">Contact</a>
+    <a onclick="showPage('advertise'); return false;" href="#">Advertise</a>
+    <a onclick="openModal('submit-modal'); return false;" href="#">Submit a Place</a>
+  </div>
+  <p class="footer-copy">Made with ❤️ for dog owners everywhere · <strong style="color:rgba(255,255,255,0.5);">SniffOut</strong> · © 2025<br>Listings are community-sourced and AI-assisted. Always verify hours & access before visiting.</p>
+</footer>
+
+<!-- ====================== JS ====================== -->
+<script>
+/* =====================================================
+   DATA
+===================================================== */
+const CITIES = {
+  FL: ['Deerfield Beach','Miami','Fort Lauderdale','Tampa','Orlando','Jacksonville','Boca Raton','Sarasota'],
+  TX: ['Austin','Houston','Dallas','San Antonio','Fort Worth','El Paso'],
+  CA: ['Los Angeles','San Francisco','San Diego','Sacramento','San Jose','Long Beach'],
+  NY: ['New York City','Brooklyn','Buffalo','Albany','Rochester'],
+  NC: ['Charlotte','Raleigh','Asheville','Durham','Greensboro'],
+  GA: ['Atlanta','Savannah','Athens','Augusta'],
+  CO: ['Denver','Boulder','Colorado Springs','Fort Collins'],
+  WA: ['Seattle','Spokane','Tacoma','Bellevue'],
+  AZ: ['Phoenix','Scottsdale','Tucson','Tempe'],
+  TN: ['Nashville','Memphis','Knoxville','Chattanooga']
+};
+
+const SPOTS = [
+  {
+    id:1, name:'Markham Park Dog Area', type:'park', label:'Dog Park',
+    city:'Fort Lauderdale', state:'FL', emoji:'🌳',
+    rating:4.8, rCount:124, free:false, sponsored:false,
+    tags:['Off-Leash','Water Stations','Large & Small Areas'],
+    desc:'One of Broward County\'s most popular off-leash parks. Sprawling fenced areas with separate sections for large and small dogs, multiple water fountains, and plenty of shaded rest spots. A must for active pups and their owners.',
+    address:'16001 W State Road 84, Sunrise, FL',
+    reviews:[
+      {name:'Sarah & Max',breed:'Golden Retriever',stars:5,text:'Our go-to every weekend. Max goes wild here — tons of space and the park is always well-maintained. Friendly regulars too.'},
+      {name:'Daniel T.',breed:'French Bulldog',stars:4,text:'Great park! The small dog section is perfect for Frenchies. Parking fills up on Sunday mornings so get there by 8am.'}
+    ]
+  },
+  {
+    id:2, name:'Bark & Brew Tap Room', type:'patio', label:'Pet-Friendly Patio',
+    city:'Miami', state:'FL', emoji:'🍺',
+    rating:4.6, rCount:88, free:false, sponsored:true,
+    tags:['Dogs on Patio','Dog Menu','Weekend Specials'],
+    desc:'The only craft beer bar in Brickell with a fully dog-friendly enclosed patio. Rotating taps, a dedicated dog water station, and a "puppy menu" with dog-safe treats. Instagram-worthy vibes, genuinely dog-first culture.',
+    address:'152 SW 8th St, Miami, FL',
+    reviews:[
+      {name:'Kira & Biscuit',breed:'Dachshund',stars:5,text:'LOVE this place. Biscuit got his own little treat cup and we had amazing IPAs. The staff knows every dog by name within the first visit.'}
+    ]
+  },
+  {
+    id:3, name:'Deerfield Beach Dog Park', type:'park', label:'Dog Park',
+    city:'Deerfield Beach', state:'FL', emoji:'🏖️',
+    rating:4.5, rCount:67, free:true, sponsored:false,
+    tags:['Off-Leash','Free','Fenced'],
+    desc:'A well-maintained community dog park with separate fenced sections for small and large dogs. Clean, safe, and well-loved. Free entry — just bring vaccination records on your first visit. Opens at sunrise.',
+    address:'Old Dixie Hwy & NE 4th St, Deerfield Beach, FL',
+    reviews:[
+      {name:'Marcus & Cleo',breed:'Labrador',stars:5,text:'Hidden gem. Great drainage, nice grass, and really friendly regulars. Cleo\'s absolute favorite spot.'}
+    ]
+  },
+  {
+    id:4, name:'Wags & Waggers Grooming Co.', type:'grooming', label:'Grooming',
+    city:'Deerfield Beach', state:'FL', emoji:'✂️',
+    rating:4.9, rCount:201, free:false, sponsored:true,
+    tags:['By Appointment','Natural Products','Anxiety-Free'],
+    desc:'Award-winning grooming boutique specializing in low-stress handling. No cages, calming music, and certified Fear Free techniques. Natural products only. Book 2 weeks ahead — they\'re consistently waitlisted for good reason.',
+    address:'720 S Federal Hwy, Deerfield Beach, FL',
+    reviews:[
+      {name:'Priya & Coconut',breed:'Poodle Mix',stars:5,text:'Coconut is terrified of groomers everywhere else. Here she comes out wagging her tail. Absolute miracle workers.'},
+      {name:'James & Beau',breed:'Bernedoodle',stars:5,text:'Worth every penny. Beau\'s coat has never looked better and he\'s actually excited to go now. That says everything.'}
+    ]
+  },
+  {
+    id:5, name:'Hugh Taylor Birch Trail', type:'trail', label:'Trail & Hike',
+    city:'Fort Lauderdale', state:'FL', emoji:'🥾',
+    rating:4.4, rCount:53, free:false, sponsored:false,
+    tags:['Leash Required','Shaded','Paved Loop'],
+    desc:'A beautiful 2-mile paved loop through Fort Lauderdale\'s oldest state park. Dense canopy coverage makes this trail magical at sunrise. Dogs must remain leashed, but the shade and scenery more than compensate.',
+    address:'3109 E Sunrise Blvd, Fort Lauderdale, FL',
+    reviews:[
+      {name:'James & Remy',breed:'Border Collie',stars:4,text:'Perfect morning walk. Remy loves the trail smells. Arrive before 8am on weekends or the parking lot is full.'}
+    ]
+  },
+  {
+    id:6, name:'Snout School Dog Training', type:'training', label:'Training',
+    city:'Miami', state:'FL', emoji:'🎓',
+    rating:4.7, rCount:39, free:false, sponsored:false,
+    tags:['Positive Reinforcement','Group & Private','Puppy Friendly'],
+    desc:'Miami\'s highest-rated positive-reinforcement training facility. Group classes from puppy through advanced obedience, plus private 1-on-1 sessions. All trainers are CPDT-KA certified. Science-backed, results-driven, judgment-free.',
+    address:'Wynwood Arts District, Miami, FL',
+    reviews:[
+      {name:'Alexis & Bruno',breed:'German Shepherd',stars:5,text:'Bruno was reactive and pulled constantly on every walk. After 6 weeks at Snout School he\'s a different dog. Cannot recommend enough.'}
+    ]
+  },
+  {
+    id:7, name:'Dogwood Daycare & Boarding', type:'daycare', label:'Daycare & Boarding',
+    city:'Boca Raton', state:'FL', emoji:'🏠',
+    rating:4.8, rCount:156, free:false, sponsored:false,
+    tags:['Webcam Access','Indoor Play','All Sizes'],
+    desc:'Full-service dog daycare and boarding with 24/7 live webcam access for owners. Indoor climate-controlled play areas, structured rest time, and small playgroup ratios. Trusted by Boca families for 10+ years.',
+    address:'101 Glades Rd, Boca Raton, FL',
+    reviews:[
+      {name:'Camille & Pepper',breed:'Cavapoo',stars:5,text:'Watching Pepper on the webcam from work is honestly the best part of my day. She\'s obsessed with the afternoon play sessions.'}
+    ]
+  },
+  {
+    id:8, name:'Pompano Beach Dog Area', type:'beach', label:'Dog Beach',
+    city:'Fort Lauderdale', state:'FL', emoji:'🌊',
+    rating:4.3, rCount:94, free:true, sponsored:false,
+    tags:['Off-Leash','Beach Access','Free','Rinse Station'],
+    desc:'A dedicated off-leash dog beach section in Pompano. Sandy, spacious, with a nearby rinse station so your pup doesn\'t redecorate your car on the drive home. Best visited on weekday mornings for a relaxed vibe.',
+    address:'Pompano Beach Park, Pompano Beach, FL',
+    reviews:[
+      {name:'Rico & Dolce',breed:'Vizsla',stars:4,text:'Dolce loses her mind at the beach. Great off-leash area. The rinse station is a lifesaver. Weekday mornings are the sweet spot.'}
+    ]
+  }
+];
+
+/* =====================================================
+   STATE
+===================================================== */
+let activePage  = 'home';
+let activeFilter = 'all';
+let searchState = '';
+let searchCity  = '';
+let currentSpot = null;
+
+/* =====================================================
+   ROUTING
+===================================================== */
+function showPage(page) {
+  document.getElementById('home-view').style.display       = page === 'home'      ? 'block' : 'none';
+  document.getElementById('detail-view').style.display     = page === 'detail'    ? 'block' : 'none';
+  document.getElementById('advertise-view').style.display  = page === 'advertise' ? 'block' : 'none';
+  activePage = page;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =====================================================
+   SEARCH
+===================================================== */
+function populateCities() {
+  const state = document.getElementById('state-sel').value;
+  const sel   = document.getElementById('city-sel');
+  sel.innerHTML = '<option value="">Choose a city…</option>';
+  (CITIES[state] || []).forEach(c => {
+    const o = document.createElement('option');
+    o.value = o.textContent = c;
+    sel.appendChild(o);
+  });
+}
+
+function runSearch() {
+  const state = document.getElementById('state-sel').value;
+  const city  = document.getElementById('city-sel').value;
+  if (!state) { toast('📍 Pick a state first'); return; }
+  searchState = state;
+  searchCity  = city;
+  renderResults();
+}
+
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  if (searchState) renderResults();
+}
+
+function pickCatFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.f === f);
+  });
+  toast('Pick a city above to find ' + f + ' spots 🐾');
+}
+
+function renderResults() {
+  const browse  = document.getElementById('browse-state');
+  const resWrap = document.getElementById('search-results');
+  const banner  = document.getElementById('banner-slot');
+
+  let results = SPOTS.filter(s => {
+    const stateOk  = s.state === searchState;
+    const cityOk   = !searchCity || s.city === searchCity;
+    const filterOk = activeFilter === 'all'
+                   || s.type === activeFilter
+                   || (activeFilter === 'free' && s.free);
+    return stateOk && cityOk && filterOk;
+  });
+
+  // Sponsored first
+  results.sort((a, b) => b.sponsored - a.sponsored);
+
+  browse.style.display  = 'none';
+  resWrap.style.display = 'block';
+  banner.style.display  = results.length > 0 ? 'flex' : 'none';
+
+  const loc = searchCity || `${searchState} (statewide)`;
+
+  if (results.length === 0) {
+    resWrap.innerHTML = `
+      <div class="empty">
+        <div class="empty-emoji">🐾</div>
+        <h3>No spots found in ${loc}</h3>
+        <p>Be the first to add one! Help other dog owners discover great places here.</p>
+        <button class="btn btn-primary" style="margin-top:1rem;" onclick="openModal('submit-modal')">Submit a Spot →</button>
+      </div>`;
+    return;
+  }
+
+  resWrap.innerHTML = `
+    <div class="results-header">
+      <div class="results-title">
+        Top Spots in ${loc}
+        <span class="results-count">${results.length} found</span>
+      </div>
+    </div>
+    <div class="grid">${results.map(cardHTML).join('')}</div>`;
+}
+
+function cardHTML(s) {
+  const stars = '★'.repeat(Math.floor(s.rating));
+  const spoTag = s.sponsored ? '<div class="sponsored-badge">⭐ Sponsored</div>' : '';
+  const freeT  = s.free      ? '<span class="tag free-tag">Free</span>'         : '';
+  const tagStr = s.tags.slice(0,2).map(t => `<span class="tag ${t==='Off-Leash'?'leash-tag':''}">${t}</span>`).join('');
+  return `
+    <article class="card ${s.sponsored?'sponsored':''}" onclick="openSpot(${s.id})" tabindex="0"
+      role="button" aria-label="View details for ${s.name}" onkeydown="if(event.key==='Enter')openSpot(${s.id})">
+      ${spoTag}
+      <div class="card-thumb" aria-hidden="true">${s.emoji}</div>
+      <div class="card-body">
+        <div class="card-type">${s.label}</div>
+        <div class="card-name">${s.name}</div>
+        <div class="card-loc">📍 ${s.city}</div>
+        <div class="card-rating">
+          <span class="stars" aria-label="${s.rating} stars">${stars}</span>
+          <span class="rating-val">${s.rating}</span>
+          <span class="rating-cnt">(${s.rCount})</span>
+        </div>
+        <div class="card-tags">${tagStr}${freeT}</div>
+      </div>
+    </article>`;
+}
+
+function openSpot(id) {
+  const s = SPOTS.find(x => x.id === id);
+  if (!s) return;
+  currentSpot = s;
+
+  document.getElementById('d-hero').textContent = s.emoji;
+  document.getElementById('d-cat').textContent  = s.label.toUpperCase();
+  document.getElementById('d-name').textContent = s.name;
+  document.getElementById('d-desc').textContent = s.desc;
+
+  document.getElementById('d-meta').innerHTML = `
+    <span><span class="stars">${'★'.repeat(Math.floor(s.rating))}</span> ${s.rating} (${s.rCount} reviews)</span>
+    <span>📍 ${s.city}, ${s.state}</span>
+    <span>📫 ${s.address}</span>
+    ${s.free ? '<span style="color:var(--forest);font-weight:700;">✓ Free to visit</span>' : ''}`;
+
+  const allTags = [...s.tags, ...(s.free ? ['Free'] : [])];
+  document.getElementById('d-tags').innerHTML = allTags
+    .map(t => `<span class="tag ${t==='Free'?'free-tag':(t==='Off-Leash'?'leash-tag':'')}">${t}</span>`)
+    .join('');
+
+  document.getElementById('review-subtitle').textContent = `Reviewing: ${s.name}`;
+  document.getElementById('d-rev-heading').textContent = `Reviews (${s.reviews.length})`;
+  document.getElementById('d-reviews').innerHTML = s.reviews.length
+    ? s.reviews.map(r => `
+        <div class="review-card">
+          <div class="review-top">
+            <div>
+              <div class="reviewer-name">${r.name}</div>
+              ${r.breed ? `<div class="reviewer-dog">🐕 ${r.breed}</div>` : ''}
+            </div>
+            <span class="stars" aria-label="${r.stars} stars">${'★'.repeat(r.stars)}</span>
+          </div>
+          <div class="review-body">${r.text}</div>
+        </div>`).join('')
+    : '<p style="color:var(--dust);font-size:0.875rem;">No reviews yet — be the first!</p>';
+
+  showPage('detail');
+}
+
+/* =====================================================
+   MODALS
+===================================================== */
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o =>
+  o.addEventListener('click', e => { if (e.target === o) closeModal(o.id); })
+);
+
+/* =====================================================
+   FORMS
+===================================================== */
+function handleForm(e, type) {
+  e.preventDefault();
+  document.getElementById(`${type}-body`).style.display = 'none';
+  document.getElementById(`${type}-success`).style.display = 'block';
+}
+
+function handleAdvForm(e) {
+  e.preventDefault();
+  document.getElementById('adv-form').style.display    = 'none';
+  document.getElementById('adv-success').style.display = 'block';
+}
+
+function handleNewsletter(e) {
+  e.preventDefault();
+  toast('🐾 You\'re in! Check your inbox for a welcome woof.');
+  document.getElementById('nl-email').value = '';
+}
+
+function scrollToAdForm(plan) {
+  showPage('advertise');
+  setTimeout(() => {
+    const sel = document.getElementById('plan-sel');
+    if (sel) sel.value = plan;
+    document.getElementById('adv-form')?.scrollIntoView({ behavior:'smooth', block:'start' });
+  }, 120);
+}
+
+/* =====================================================
+   STAR PICKER
+===================================================== */
+function handleStarClick(e, containerId) {
+  const val = parseInt(e.target.dataset.v, 10);
+  if (!val) return;
+  document.querySelectorAll(`#${containerId} span`).forEach((s, i) => {
+    s.classList.toggle('lit', i < val);
+  });
+}
+
+/* =====================================================
+   DRAWER
+===================================================== */
+function toggleDrawer() {
+  document.getElementById('nav-drawer').classList.toggle('open');
+}
+function closeDrawer() {
+  document.getElementById('nav-drawer').classList.remove('open');
+}
+
+/* =====================================================
+   TOAST
+===================================================== */
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+/* =====================================================
+   PWA
+===================================================== */
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('sniffout-install-dismissed')) {
+    document.getElementById('install-banner').classList.add('show');
+  }
+});
+
+document.getElementById('install-yes-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+function dismissInstall() {
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('sniffout-install-dismissed', '1');
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+// Init
+showPage('home');
+</script>
+</body>
+</html>
